@@ -1,0 +1,92 @@
+{
+  "siteConfig": {
+    "title": "Locket Gold Auto",
+    "announcement": "Kích hoạt tự động 24/7 — Không cần iCloud",
+    "supportContact": "@nguyhoang"
+  },
+  "packages": [
+    {
+      "id": "PKG_7D_95404",
+      "category": "ios",
+      "name": "Gói dùng thử 5 ngày (iOS)",
+      "amount": 39000,
+      "active": true
+    },
+    {
+      "id": "PKG_30D_724AC",
+      "category": "ios",
+      "name": "Gói 1 tháng 30 ngày (iOS)",
+      "amount": 49000,
+      "active": true
+    },
+    {
+      "id": "VIP_365D",
+      "category": "ios",
+      "name": "Gói 1 năm 365 ngày (iOS)",
+      "amount": 59000,
+      "active": true
+    },
+    {
+      "id": "PKG_LIFETIME_CBEA6",
+      "category": "ios",
+      "name": "Gói vĩnh viễn ∞ ngày (iOS)",
+      "amount": 79000,
+      "active": true
+    },
+    {
+      "id": "PKG_30D_9FD09",
+      "category": "ios",
+      "name": "Gói 9in1 1 tháng (30 ngày)",
+      "amount": 119000,
+      "active": true
+    },
+    {
+      "id": "PKG_365D_9IN1",
+      "category": "ios",
+      "name": "Gói 9in1 1 năm (365 ngày)",
+      "amount": 149000,
+      "active": true
+    },
+    {
+      "id": "PKG_30D_CA3DA",
+      "category": "ios",
+      "name": "Gói 9in1 vĩnh viễn (∞ ngày)",
+      "amount": 179000,
+      "active": true
+    },
+    {
+      "id": "ANDROID_30D_BF222",
+      "category": "android",
+      "name": "Gói Android 6 tháng (180 ngày)",
+      "amount": 59000,
+      "active": true
+    },
+    {
+      "id": "ANDROID_365D",
+      "category": "android",
+      "name": "Gói Android 1 năm (365 ngày)",
+      "amount": 69000,
+      "active": true
+    }
+  ],
+  "coupons": [
+    {
+      "code": "GIAM10K",
+      "type": "fixed",
+      "value": 10000,
+      "minAmount": 49000,
+      "maxUses": 100,
+      "used": 0,
+      "active": true
+    },
+    {
+      "code": "SALE10",
+      "type": "percent",
+      "value": 10,
+      "minAmount": 50000,
+      "maxUses": 50,
+      "used": 0,
+      "active": true
+    }
+  ]
+}
