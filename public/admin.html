@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản trị — Locket Gold Auto</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0f1115; color: #f3f4f6; padding: 16px; }
+    .card { background: #181b22; border: 1px solid #2b303c; border-radius: 12px; padding: 16px; margin-bottom: 16px; max-width: 820px; margin-inline: auto; }
+    h2, h3 { margin-top: 0; color: #facc15; }
+    input, select, button { font-size: 14px; padding: 10px; border-radius: 8px; border: 1px solid #374151; background: #0f1115; color: #fff; box-sizing: border-box; }
+    input, select { width: 100%; margin-bottom: 8px; }
+    button { background: #facc15; color: #111; font-weight: 700; border: none; cursor: pointer; }
+    button.danger { background: #ef4444; color: #fff; }
+    button.sec { background: #374151; color: #fff; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #2b303c; }
+    .hidden { display: none; }
+    .msg { margin-top: 8px; font-size: 14px; color: #4ade80; }
+  </style>
+</head>
+<body>
+  <div id="loginBox" class="card">
+    <h2>Đăng nhập Admin</h2>
+    <input id="adminKeyInput" type="password" placeholder="Nhập ADMIN_KEY trên Render" />
+    <button onclick="login()">Đăng nhập</button>
+    <div id="loginErr" class="msg" style="color:#f87171;"></div>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="card">
+      <h2>1. Thông tin Website</h2>
+      <label>Tiêu đề web</label>
+      <input id="siteTitle" />
+      <label>Thông báo chạy trên đầu web</label>
+      <input id="siteAnnouncement" />
+      <label>Liên hệ hỗ trợ (Telegram / Zalo)</label>
+      <input id="siteSupport" />
+    </div>
+
+    <div class="card">
+      <h3>2. Sản phẩm & Bảng giá</h3>
+      <div id="pkgList"></div>
+      <button class="sec" onclick="addPkg()">+ Thêm sản phẩm</button>
+    </div>
+
+    <div class="card">
+      <h3>3. Mã giảm giá</h3>
+      <div id="couponList"></div>
+      <button class="sec" onclick="addCoupon()">+ Thêm mã giảm giá</button>
+    </div>
+
+    <div class="card" style="text-align:right;">
+      <button onclick="saveAll()" style="width:100%;">Lưu tất cả thay đổi</button>
+      <div id="saveMsg" class="msg"></div>
+    </div>
+  </div>
+
+  <script>
+    let adminKey = localStorage.getItem('lg_admin_key') || '';
+    let store = { siteConfig: {}, packages: [], coupons: [] };
+
+    if (adminKey) {
+      document.getElementById('adminKeyInput').value = adminKey;
+      login();
+    }
+
+    async function login() {
+      adminKey = document.getElementById('adminKeyInput').value.trim();
+      const res = await fetch('/api/admin/data', { headers: { 'x-admin-key': adminKey } });
+      if (!res.ok) {
+        document.getElementById('loginErr').textContent = 'Sai ADMIN_KEY hoặc chưa cài đặt trên Render.';
+        return;
+      }
+      localStorage.setItem('lg_admin_key', adminKey);
+      store = await res.json();
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('panel').classList.remove('hidden');
+      render();
+    }
+
+    function render() {
+      document.getElementById('siteTitle').value = store.siteConfig.title || '';
+      document.getElementById('siteAnnouncement').value = store.siteConfig.announcement || '';
+      document.getElementById('siteSupport').value = store.siteConfig.supportContact || '';
+
+      document.getElementById('pkgList').innerHTML = store.packages.map((p, i) => `
+        <div class="row">
+          <input value="${p.id}" placeholder="Mã gói" onchange="store.packages[${i}].id=this.value.trim()" />
+          <input value="${p.name}" placeholder="Tên gói" onchange="store.packages[${i}].name=this.value" />
+          <input type="number" value="${p.amount}" placeholder="Giá (VNĐ)" onchange="store.packages[${i}].amount=Number(this.value)" />
+          <select onchange="store.packages[${i}].category=this.value">
+            <option value="ios" ${p.category==='ios'?'selected':''}>iOS</option>
+            <option value="android" ${p.category==='android'?'selected':''}>Android</option>
+            <option value="app" ${p.category==='app'?'selected':''}>App lẻ</option>
+          </select>
+          <button class="danger" onclick="store.packages.splice(${i},1);render()">Xóa</button>
+        </div>
+      `).join('');
+
+      document.getElementById('couponList').innerHTML = store.coupons.map((c, i) => `
+        <div class="row">
+          <input value="${c.code}" placeholder="Mã (VD: SALE10)" onchange="store.coupons[${i}].code=this.value.toUpperCase().trim()" />
+          <select onchange="store.coupons[${i}].type=this.value">
+            <option value="fixed" ${c.type==='fixed'?'selected':''}>Giảm tiền (VNĐ)</option>
+            <option value="percent" ${c.type==='percent'?'selected':''}>Giảm %</option>
+          </select>
+          <input type="number" value="${c.value}" placeholder="Mức giảm" onchange="store.coupons[${i}].value=Number(this.value)" />
+          <input type="number" value="${c.minAmount || 0}" placeholder="Đơn tối thiểu" onchange="store.coupons[${i}].minAmount=Number(this.value)" />
+          <input type="number" value="${c.maxUses || 0}" placeholder="Giới hạn lượt (0=∞)" onchange="store.coupons[${i}].maxUses=Number(this.value)" />
+          <button class="danger" onclick="store.coupons.splice(${i},1);render()">Xóa</button>
+        </div>
+      `).join('');
+    }
+
+    function addPkg() {
+      store.packages.push({ id: 'NEW_' + Date.now().toString().slice(-4), category: 'ios', name: 'Gói mới', amount: 50000, active: true });
+      render();
+    }
+
+    function addCoupon() {
+      store.coupons.push({ code: 'NEWCODE', type: 'fixed', value: 10000, minAmount: 0, maxUses: 100, used: 0, active: true });
+      render();
+    }
+
+    async function saveAll() {
+      store.siteConfig = {
+        title: document.getElementById('siteTitle').value,
+        announcement: document.getElementById('siteAnnouncement').value,
+        supportContact: document.getElementById('siteSupport').value,
+      };
+      const res = await fetch('/api/admin/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
+        body: JSON.stringify(store),
+      });
+      document.getElementById('saveMsg').textContent = res.ok
+        ? 'Đã lưu thành công!'
+        : 'Lỗi khi lưu. Kiểm tra lại ADMIN_KEY.';
+    }
+  </script>
+</body>
+</html>
