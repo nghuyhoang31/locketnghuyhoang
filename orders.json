@@ -1,0 +1,79 @@
+const ORDERS_FILE = path.join(__dirname, 'orders.json');
+const orders = new Map();
+
+function loadOrders() {
+  try {
+    if (!fs.existsSync(ORDERS_FILE)) {
+      fs.writeFileSync(ORDERS_FILE, '[]', 'utf8');
+      return;
+    }
+    const raw = JSON.parse(fs.readFileSync(ORDERS_FILE, 'utf8'));
+    const list = Array.isArray(raw) ? raw : Object.values(raw || {});
+    orders.clear();
+    for (const item of list) {
+      if (item && item.orderCode !== undefined) {
+        orders.set(String(item.orderCode), item);
+      }
+    }
+  } catch (err) {
+    console.error('Lỗi đọc orders.json:', err.message);
+  }
+}
+
+function saveOrders() {
+  try {
+    const list = [...orders.values()];
+    fs.writeFileSync(ORDERS_FILE, JSON.stringify(list, null, 2), 'utf8');
+  } catch (err) {
+    console.error('Lỗi ghi orders.json:', err.message);
+  }
+}
+
+function upsertOrder(order) {
+  const key = String(order.orderCode);
+  const existing = orders.get(key) || {};
+  const merged = {
+    ...existing,
+    ...order,
+    orderCode: key,
+    updatedAt: new Date().toISOString(),
+  };
+  orders.set(key, merged);
+  saveOrders();
+  return merged;
+}
+
+// Khởi tạo orders ngay khi server chạy
+loadOrders();
+
+// Tra cứu 1 đơn hàng cho trang chủ
+app.get('/api/order/:orderCode', (req, res) => {
+  const order = orders.get(String(req.params.orderCode).trim());
+  if (!order) {
+    return res.status(404).json({ error: 'Không tìm thấy đơn hàng.' });
+  }
+  res.json(order);
+});
+
+// Admin lấy danh sách đơn hàng
+app.get('/api/admin/orders', requireAdmin, (req, res) => {
+  const list = [...orders.values()].sort(
+    (a, b) => Number(b.orderCode || 0) - Number(a.orderCode || 0)
+  );
+  res.json({ orders: list });
+});
+
+// Admin cập nhật trạng thái đơn (vd: PAID_WAIT_ACTIVE, COMPLETED, CANCELLED)
+app.post('/api/admin/orders/:orderCode/status', requireAdmin, (req, res) => {
+  const key = String(req.params.orderCode).trim();
+  const existing = orders.get(key);
+  if (!existing) {
+    return res.status(404).json({ error: 'Không tìm thấy đơn hàng.' });
+  }
+  const status = String(req.body?.status || '').trim();
+  if (!status) {
+    return res.status(400).json({ error: 'Thiếu trạng thái đơn.' });
+  }
+  const updated = upsertOrder({ ...existing, status });
+  res.json({ success: true, order: updated });
+});
