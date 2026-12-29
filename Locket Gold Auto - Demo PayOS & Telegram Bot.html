@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Locket Gold Auto & App Premium - Dev: nghuyhoang.31</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        gold: {
+                            300: '#fde047',
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .bg-glow {
+            background:
+                radial-gradient(circle at 12% 8%, rgba(250, 204, 21, 0.14) 0%, rgba(9, 9, 11, 0) 42%),
+                radial-gradient(circle at 88% 4%, rgba(249, 115, 22, 0.10) 0%, rgba(9, 9, 11, 0) 38%),
+                radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.06) 0%, rgba(9, 9, 11, 0) 50%);
+        }
+        .glass {
+            background: rgba(24, 24, 27, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+        .fade-in {
+            animation: fadeIn 0.22s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-pop {
+            animation: modalPop 0.22s ease-out forwards;
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        /* Hiệu ứng chạm copy nhanh trong Telegram Simulator */
+        #tg-messages code {
+            background: rgba(56, 189, 248, 0.15);
+            color: #7dd3fc;
+            padding: 1px 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            transition: background 0.15s ease;
+        }
+        #tg-messages code:hover {
+            background: rgba(56, 189, 248, 0.28);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-glow antialiased selection:bg-amber-400/30 selection:text-amber-200">
+
+    <!-- Toast Thông báo (Thay thế alert) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[120] flex flex-col gap-2 max-w-[90vw] sm:max-w-sm pointer-events-none"></div>
+
+    <!-- 1. HEADER -->
+    <header class="sticky top-0 z-40 border-b border-zinc-800/80 glass">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Logo -->
+            <button onclick="switchMainTab('order')" class="flex items-center gap-2.5 group cursor-pointer text-left">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5 text-zinc-950" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="font-bold text-sm sm:text-base tracking-tight text-white leading-tight">
+                        Locket Gold <span class="text-amber-400">Auto</span>
+                    </div>
+                    <div class="text-[10px] text-amber-300/90 font-medium flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Dev: nghuyhoang.31
+                    </div>
+                </div>
+            </button>
+
+            <!-- Menu Desktop -->
+            <nav class="hidden md:flex items-center gap-1 bg-zinc-900/90 border border-zinc-800 rounded-2xl p-1">
+                <button onclick="switchMainTab('order')" data-main-tab="order" class="main-nav-btn px-4 py-1.5 rounded-xl text-sm font-semibold transition-all cursor-pointer">Đặt hàng</button>
+                <button onclick="switchMainTab('lookup')" data-main-tab="lookup" class="main-nav-btn px-4 py-1.5 rounded-xl text-sm font-semibold transition-all cursor-pointer">Tra cứu đơn</button>
+            </nav>
+
+            <!-- Nút Demo Telegram Bot (kèm badge số đơn đang chờ kích hoạt) -->
+            <button onclick="toggleTelegramPanel()" class="relative px-3 py-2 sm:px-3.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+                </svg>
+                <span class="hidden sm:inline">Demo Telegram Bot</span>
+                <span class="sm:hidden">Tele Bot</span>
+                <span id="tg-pending-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-amber-400 text-zinc-950 text-[10px] font-extrabold flex items-center justify-center shadow-lg border border-zinc-950">0</span>
+            </button>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div class="md:hidden border-t border-zinc-800/70 px-4 py-2 flex items-center justify-center gap-1.5 bg-zinc-950/80">
+            <button onclick="switchMainTab('order')" data-main-tab="order" class="main-nav-btn flex-1 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer">Đặt hàng</button>
+            <button onclick="switchMainTab('lookup')" data-main-tab="lookup" class="main-nav-btn flex-1 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer">Tra cứu đơn</button>
+        </div>
+    </header>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ==========================================
+             TAB CHÍNH 1: ĐẶT HÀNG
+             ========================================== -->
+        <section id="main-tab-order" class="fade-in">
+
+            <!-- 2. HERO NGẮN GỌN -->
+            <div class="text-center max-w-3xl mx-auto mb-8">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-medium mb-3">
+                    <span>👑</span> Thanh toán VietQR PayOS tự động • Bảo hành theo thời hạn gói
+                </div>
+                <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mb-3 leading-tight">
+                    Nâng cấp <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-500">Locket Gold & App Premium</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-zinc-400 mb-4 leading-relaxed">
+                    Đặc biệt: <strong class="text-zinc-200">Không cần mật khẩu iCloud</strong> • Tặng kèm <strong class="text-amber-300">Spotify Premium + SoundCloud Plus + YouTube Premium</strong> cho tất cả các gói Locket.
+                </p>
+                <!-- 4 badge ưu điểm -->
+                <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-medium">
+                    <span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300">🔒 Không cần iCloud</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-emerald-300">🎁 Tặng YT + Spotify + SoundCloud</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-amber-300">🛡️ Bảo hành theo gói</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-sky-300">⚡ VietQR PayOS tự động</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Cột trái: 3. BỘ LỌC 3 TAB PHÂN LOẠI -->
+                <div class="lg:col-span-8">
+                    <!-- Thanh chuyển 3 tab phân loại -->
+                    <div class="flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-zinc-900/90 border border-zinc-800 mb-5 overflow-x-auto">
+                        <button onclick="switchCategory('ios')" data-cat="ios" class="cat-btn flex-1 min-w-[115px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5">
+                            <span></span> Gói iOS <span class="text-[10px] opacity-75">(7)</span>
+                        </button>
+                        <button onclick="switchCategory('android')" data-cat="android" class="cat-btn flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5">
+                            <span>🤖</span> Gói Android <span class="text-[10px] opacity-75">(2)</span>
+                        </button>
+                        <button onclick="switchCategory('apps')" data-cat="apps" class="cat-btn flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5">
+                            <span>✨</span> App lẻ Premium <span class="text-[10px] opacity-75">(7)</span>
+                        </button>
+                    </div>
+
+                    <!-- Ghi chú gói 9in1 (chỉ hiện ở tab iOS) -->
+                    <div id="note-9in1" class="mb-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 px-4 py-3 text-xs text-amber-200 leading-relaxed">
+                        <strong class="text-amber-400">👑 Gói 9in1 bao gồm:</strong> Locket Gold + Spotify Premium + SoundCloud Plus + YouTube Premium + <strong>Duolingo Super Max, Wink Vip, CamScanner Vip, Elsa Speak Pro, Alight Motion Pro, Meitu Vip</strong>.
+                    </div>
+
+                    <!-- Lưới hiển thị gói -->
+                    <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Render động bằng JS -->
+                    </div>
+                </div>
+
+                <!-- Cột phải: 4. FORM ĐẶT HÀNG (Sticky trên Desktop) -->
+                <div class="lg:col-span-4 lg:sticky lg:top-24">
+                    <div class="glass rounded-3xl border border-zinc-800 p-5 sm:p-6 shadow-2xl shadow-black/50 relative overflow-hidden">
+                        <div class="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"></div>
+
+                        <h2 class="text-base font-bold text-white flex items-center gap-2 mb-4">
+                            <span class="w-6 h-6 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-400 text-xs font-bold flex items-center justify-center">✓</span>
+                            Thông tin đặt hàng
+                        </h2>
+
+                        <!-- Tóm tắt gói đang chọn -->
+                        <div class="rounded-2xl bg-zinc-950/90 border border-zinc-800/90 p-4 mb-4 space-y-2.5 text-sm">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="text-zinc-400 text-xs">Gói đang chọn:</span>
+                                <span id="summary-name" class="font-bold text-white text-right text-xs sm:text-sm">—</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-zinc-400 text-xs">Phân loại / Hạn:</span>
+                                <span id="summary-duration" class="text-xs font-semibold text-zinc-200">—</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-zinc-400 text-xs">Mã gói:</span>
+                                <span id="summary-code" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-700 text-amber-300">—</span>
+                            </div>
+                            <div class="pt-2.5 border-t border-zinc-800 flex items-center justify-between">
+                                <span class="text-xs font-medium text-zinc-300">Tổng thanh toán:</span>
+                                <span id="summary-price" class="text-2xl font-extrabold text-amber-400">0đ</span>
+                            </div>
+                        </div>
+
+                        <!-- Ô nhập tài khoản -->
+                        <div class="mb-5">
+                            <label for="account-input" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                                @username / Link Locket / Email tài khoản <span class="text-amber-400">*</span>
+                            </label>
+                            <input
+                                id="account-input"
+                                type="text"
+                                placeholder="VD: @nghuyhoang.31 hoặc locket.cam/hoang"
+                                class="w-full px-3.5 py-3 rounded-xl bg-zinc-950/90 border border-zinc-800 text-white placeholder-zinc-500 text-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition-all"
+                            >
+                            <p id="input-error" class="hidden mt-1.5 text-xs text-red-400">Vui lòng nhập @username, Link Locket hoặc Email tài khoản.</p>
+                        </div>
+
+                        <!-- Nút tạo đơn & thanh toán -->
+                        <button onclick="createOrderAndOpenPayOS()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 hover:from-amber-200 hover:to-orange-400 text-zinc-950 font-bold text-sm sm:text-base shadow-xl shadow-amber-500/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                            </svg>
+                            Tạo đơn & Thanh toán PayOS
+                        </button>
+
+                        <p class="mt-3 text-[11px] text-zinc-500 text-center leading-relaxed">
+                            Chế độ Demo: Sau khi bấm nút, giả lập chuyển khoản để xem tin nhắn tự động bắn vào <strong>Telegram Bot Simulator</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             TAB CHÍNH 2: TRA CỨU ĐƠN
+             ========================================== -->
+        <section id="main-tab-lookup" class="hidden fade-in max-w-2xl mx-auto">
+            <div class="glass rounded-3xl border border-zinc-800 p-5 sm:p-8 shadow-2xl">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white mb-1">Tra cứu đơn hàng</h2>
+                <p class="text-xs sm:text-sm text-zinc-400 mb-5">
+                    Nhập mã đơn (VD: <button onclick="fillAndLookup('839201')" class="font-mono text-amber-400 underline cursor-pointer">839201</button>) để kiểm tra trạng thái <code class="text-zinc-300">PENDING</code> / <code class="text-amber-300">PAID_WAIT_ACTIVE</code> / <code class="text-emerald-300">COMPLETED</code>.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-2.5 mb-6">
+                    <input
+                        id="lookup-input"
+                        type="text"
+                        placeholder="Nhập mã đơn (VD: 839201 hoặc LKG839201)..."
+                        class="flex-1 px-4 py-3 rounded-xl bg-zinc-950 border border-zinc-800 text-white placeholder-zinc-500 text-sm uppercase focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20"
+                    >
+                    <button onclick="lookupOrder()" class="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-bold text-sm transition-colors cursor-pointer">
+                        Tra cứu
+                    </button>
+                </div>
+
+                <!-- Kết quả tra cứu -->
+                <div id="lookup-result" class="hidden mb-6"></div>
+
+                <!-- Lịch sử đơn trong localStorage -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Lịch sử đơn hàng (localStorage)</h3>
+                        <span id="recent-count" class="text-xs text-zinc-500">0 đơn</span>
+                    </div>
+                    <div id="recent-orders-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-zinc-800/80 bg-zinc-950/80 py-5 px-4 text-center text-xs text-zinc-500">
+        © 2026 <strong class="text-zinc-300">Locket Gold Auto</strong> • Dev: <span class="text-amber-400 font-semibold">nghuyhoang.31</span> — Demo PayOS VietQR & Telegram Bot.
+    </footer>
+
+    <!-- ==========================================
+         5. MODAL THANH TOÁN PAYOS (VIETQR DEMO)
+         ========================================== -->
+    <div id="payment-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="modal-pop w-full max-w-lg rounded-3xl bg-zinc-900 border border-zinc-800 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <!-- Header -->
+            <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between bg-zinc-950/60">
+                <div class="flex items-center gap-2.5">
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">VietQR</span>
+                    <span class="font-bold text-white text-sm sm:text-base">Thanh toán PayOS</span>
+                </div>
+                <button onclick="closePaymentModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-5 overflow-y-auto flex-1">
+                <!-- Trạng thái chờ CK -->
+                <div id="pay-view-qr">
+                    <div class="flex items-center justify-between bg-zinc-950 rounded-2xl px-4 py-2.5 mb-4 border border-zinc-800">
+                        <div class="flex items-center gap-2 text-xs text-amber-400 font-medium">
+                            <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                            </svg>
+                            Chờ chuyển khoản (PENDING)...
+                        </div>
+                        <span id="countdown-timer" class="font-mono font-bold text-white text-xs bg-zinc-800 px-2.5 py-1 rounded-lg">10:00</span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+                        <!-- QR Demo SVG -->
+                        <div class="w-44 flex-shrink-0 bg-white p-3 rounded-2xl shadow-lg text-center">
+                            <div class="text-[10px] font-extrabold text-blue-900 tracking-wide mb-1">VIETQR • PAYOS</div>
+                            <svg viewBox="0 0 120 120" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="120" height="120" fill="#fff"/>
+                                <rect x="8" y="8" width="28" height="28" fill="#09090b" rx="4"/>
+                                <rect x="13" y="13" width="18" height="18" fill="#fff" rx="2"/>
+                                <rect x="17" y="17" width="10" height="10" fill="#09090b" rx="1"/>
+                                <rect x="84" y="8" width="28" height="28" fill="#09090b" rx="4"/>
+                                <rect x="89" y="13" width="18" height="18" fill="#fff" rx="2"/>
+                                <rect x="93" y="17" width="10" height="10" fill="#09090b" rx="1"/>
+                                <rect x="8" y="84" width="28" height="28" fill="#09090b" rx="4"/>
+                                <rect x="13" y="89" width="18" height="18" fill="#fff" rx="2"/>
+                                <rect x="17" y="93" width="10" height="10" fill="#09090b" rx="1"/>
+                                <g fill="#09090b">
+                                    <rect x="44" y="10" width="6" height="6"/><rect x="56" y="10" width="6" height="6"/><rect x="68" y="10" width="6" height="6"/>
+                                    <rect x="44" y="22" width="12" height="6"/><rect x="62" y="22" width="12" height="6"/>
+                                    <rect x="50" y="34" width="6" height="6"/><rect x="68" y="34" width="6" height="6"/>
+                                    <rect x="10" y="44" width="6" height="6"/><rect x="22" y="44" width="12" height="6"/><rect x="44" y="44" width="6" height="12"/>
+                                    <rect x="84" y="44" width="6" height="6"/><rect x="96" y="44" width="12" height="6"/>
+                                    <rect x="10" y="56" width="12" height="6"/><rect x="30" y="56" width="6" height="12"/><rect x="78" y="56" width="12" height="6"/><rect x="102" y="56" width="6" height="6"/>
+                                    <rect x="16" y="68" width="6" height="6"/><rect x="44" y="68" width="12" height="6"/><rect x="62" y="68" width="6" height="12"/><rect x="84" y="68" width="6" height="6"/><rect x="96" y="68" width="12" height="12"/>
+                                    <rect x="44" y="84" width="6" height="6"/><rect x="56" y="84" width="12" height="6"/><rect x="74" y="84" width="6" height="12"/><rect x="90" y="84" width="6" height="6"/><rect x="102" y="84" width="6" height="6"/>
+                                    <rect x="44" y="96" width="12" height="6"/><rect x="62" y="96" width="6" height="6"/><rect x="84" y="96" width="12" height="6"/>
+                                    <rect x="50" y="106" width="6" height="6"/><rect x="68" y="106" width="12" height="6"/><rect x="96" y="106" width="12" height="6"/>
+                                </g>
+                                <rect x="49" y="49" width="22" height="22" rx="5" fill="#facc15"/>
+                                <path d="M55 64l-1.5-8 3.5 3.5L60 55l3 4.5 3.5-3.5-1.5 8h-10z" fill="#09090b"/>
+                            </svg>
+                            <div class="text-[9px] text-zinc-500 mt-1">Mã đơn: <span id="qr-order-tag" class="font-bold">LKG839201</span></div>
+                        </div>
+
+                        <!-- Thông tin CK -->
+                        <div class="flex-1 w-full space-y-2 text-xs sm:text-sm">
+                            <div class="bg-zinc-950 rounded-xl p-2.5 border border-zinc-800/80 flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-[11px] text-zinc-500">Mã đơn hàng</div>
+                                    <div id="qr-order-code" class="font-mono font-bold text-white">839201</div>
+                                </div>
+                                <button onclick="copyText(document.getElementById('qr-order-code').textContent, 'Mã đơn hàng')" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-400 text-xs font-medium cursor-pointer">Copy</button>
+                            </div>
+                            <div class="bg-zinc-950 rounded-xl p-2.5 border border-zinc-800/80 flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-[11px] text-zinc-500">Số tiền chính xác</div>
+                                    <div id="qr-amount" class="font-extrabold text-amber-400">59.000đ</div>
+                                </div>
+                                <button onclick="copyText(String(activeOrder?.amount || 0), 'Số tiền')" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-400 text-xs font-medium cursor-pointer">Copy</button>
+                            </div>
+                            <div class="bg-amber-500/10 rounded-xl p-2.5 border border-amber-500/30 flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-[11px] text-amber-300">Nội dung chuyển khoản</div>
+                                    <div id="qr-content" class="font-mono font-extrabold text-amber-400">LKG 839201</div>
+                                </div>
+                                <button onclick="copyText(document.getElementById('qr-content').textContent, 'Nội dung CK')" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold cursor-pointer">Copy</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nút giả lập PayOS Webhook -->
+                    <div class="mt-5 pt-4 border-t border-zinc-800">
+                        <button onclick="simulatePayOSWebhook()" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition-all cursor-pointer shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Giả lập đã chuyển khoản (PayOS Webhook)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Trạng thái sau khi nhận tiền -->
+                <div id="pay-view-paid" class="hidden py-4 text-center">
+                    <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-400 flex items-center justify-center">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-white mb-1">Đã nhận tiền (PAID_WAIT_ACTIVE)</h3>
+                    <p class="text-xs sm:text-sm text-zinc-400 mb-4 leading-relaxed">
+                        Thông báo đơn đã bắn sang <strong class="text-sky-400">Telegram Bot Simulator</strong>!<br>
+                        Mở bot và gõ <code id="paid-done-cmd" class="text-emerald-400 bg-zinc-950 px-1.5 py-0.5 rounded font-mono">/done 000000</code> để xác nhận hoàn tất.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <button onclick="closePaymentModal(); openTelegramPanel();" class="flex-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-bold text-xs sm:text-sm cursor-pointer">
+                            Mở Telegram Bot
+                        </button>
+                        <button onclick="closePaymentModal(); switchMainTab('lookup');" class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs sm:text-sm cursor-pointer">
+                            Sang Tra cứu đơn
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         7. DRAWER/PANEL TELEGRAM BOT SIMULATOR
+         ========================================== -->
+    <div id="tg-panel" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 hidden flex-col rounded-2xl border border-zinc-700/80 bg-[#0e1621] shadow-2xl shadow-black/80 overflow-hidden max-h-[76vh] modal-pop">
+        <!-- Header -->
+        <div class="px-4 py-3 bg-[#17212b] border-b border-zinc-800 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white font-bold text-xs">
+                    LG
+                </div>
+                <div>
+                    <div class="text-sm font-bold text-white leading-tight">Telegram Bot Simulator</div>
+                    <div class="text-[10px] text-sky-400">Chạm vào <code>mã</code> để copy • /list • /done</div>
+                </div>
+            </div>
+            <button onclick="toggleTelegramPanel()" class="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-700/50 cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- Vùng tin nhắn -->
+        <div id="tg-messages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 min-h-[220px] max-h-[340px] text-xs">
+            <div class="bg-[#182533] text-zinc-200 rounded-2xl rounded-tl-sm px-3.5 py-2.5 border border-white/5 leading-relaxed">
+                🤖 <b>Chào nghuyhoang.31!</b><br>
+                Đơn thanh toán qua PayOS sẽ tự động bắn về đây.<br>
+                • Chạm vào vùng <code>màu xanh</code> để copy nhanh.<br>
+                • Gõ <code>/list</code> xem đơn chờ kích hoạt.<br>
+                • Gõ <code>/done &lt;orderCode&gt;</code> để hoàn tất đơn.
+            </div>
+        </div>
+
+        <!-- Nút bấm nhanh -->
+        <div class="px-3 py-1.5 bg-[#121c26] border-t border-white/5 flex items-center gap-1.5 overflow-x-auto">
+            <button onclick="quickTgCmd('/list')" class="px-2.5 py-1 rounded-lg bg-[#1e2c3a] hover:bg-[#26384a] text-sky-300 font-mono text-[11px] cursor-pointer whitespace-nowrap">/list</button>
+            <button onclick="quickDoneLatest()" class="px-2.5 py-1 rounded-lg bg-[#1e2c3a] hover:bg-[#26384a] text-emerald-300 font-mono text-[11px] cursor-pointer whitespace-nowrap">/done đơn mới nhất</button>
+        </div>
+
+        <!-- Ô nhập lệnh -->
+        <form onsubmit="handleTelegramSubmit(event)" class="p-2.5 bg-[#17212b] border-t border-zinc-800 flex items-center gap-2">
+            <input
+                id="tg-input"
+                type="text"
+                placeholder="Gõ /list hoặc /done 839201..."
+                class="flex-1 px-3 py-2 rounded-xl bg-[#0e1621] border border-zinc-700/80 text-white placeholder-zinc-500 text-xs focus:outline-none focus:border-sky-400"
+            >
+            <button type="submit" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-bold text-xs cursor-pointer transition-colors">
+                Gửi
+            </button>
+        </form>
+    </div>
+
+    <!-- ==========================================
+         JAVASCRIPT XỬ LÝ TOÀN BỘ ỨNG DỤNG
+         ========================================== -->
+    <script>
+        const STORAGE_KEY = 'locket_gold_nghuyhoang_orders_v2';
+
+        // Tab 1: Gói iOS (7 gói)
+        const IOS_PACKAGES = [
+            { id: 'PKG_7D_95404', name: 'Gói dùng thử 5 ngày', duration: '5 ngày VIP', desc: 'Locket Gold + YouTube + Spotify + SoundCloud', price: 39000, badge: null },
+            { id: 'PKG_30D_724AC', name: 'Gói 1 tháng 30 ngày', duration: '30 ngày VIP', desc: 'Locket Gold + YouTube + Spotify + SoundCloud', price: 49000, badge: null },
+            { id: 'VIP_365D', name: 'Gói 1 năm 365 ngày', duration: '365 ngày VIP', desc: 'Locket Gold + YouTube + Spotify + SoundCloud', price: 59000, badge: 'Bán chạy' },
+            { id: 'PKG_LIFETIME_CBEA6', name: 'Gói vĩnh viễn ∞ ngày', duration: 'Vĩnh viễn (∞ ngày)', desc: 'Locket Gold + YouTube + Spotify + SoundCloud', price: 79000, badge: 'Tiết kiệm' },
+            { id: 'PKG_30D_9FD09', name: 'Gói 9in1 1 tháng 30 ngày', duration: '30 ngày • 9in1', desc: 'Locket + YT/Spotify/SC + 6 App Premium', price: 119000, badge: null },
+            { id: 'PKG_365D_9IN1', name: 'Gói 9in1 1 năm 365 ngày', duration: '365 ngày • 9in1', desc: 'Locket + YT/Spotify/SC + 6 App Premium', price: 149000, badge: null },
+            { id: 'PKG_30D_CA3DA', name: 'Gói 9in1 vĩnh viễn ∞ ngày', duration: 'Vĩnh viễn • 9in1', desc: 'Locket + YT/Spotify/SC + 6 App Premium', price: 179000, badge: 'Full VIP' }
+        ];
+
+        // Tab 2: Gói Android (2 gói)
+        const ANDROID_PACKAGES = [
+            { id: 'ANDROID_30D_BF222', name: 'Gói Android 6 tháng 180 ngày', duration: '180 ngày VIP', desc: 'Locket Gold Android • Bảo hành theo gói', price: 59000, badge: null },
+            { id: 'ANDROID_365D', name: 'Gói Android 1 năm 365 ngày', duration: '365 ngày VIP', desc: 'Locket Gold Android • Bảo hành theo gói', price: 69000, badge: 'Khuyên dùng' }
+        ];
+
+        // Tab 3: App lẻ Premium (7 app, chọn thời hạn 1 tháng / 1 năm / Vĩnh viễn ngay trên card)
+        const APP_DURATIONS = [
+            { key: '1m', label: '1 tháng', days: '30 ngày', price: 50000 },
+            { key: '1y', label: '1 năm', days: '365 ngày', price: 150000 },
+            { key: 'vv', label: 'Vĩnh viễn', days: '∞ ngày', price: 200000 }
+        ];
+
+        const PREMIUM_APPS = [
+            { key: 'NETFLIX', name: 'Netflix', emoji: '🎬', color: 'from-red-600 to-rose-700', codes: { '1m': 'NFLX_30D', '1y': 'NFLX_365D', 'vv': 'NFLX_VV' } },
+            { key: 'MEITU', name: 'Meitu', emoji: '✨', color: 'from-pink-500 to-rose-500', codes: { '1m': 'PKG_30D_70FA6', '1y': 'PKG_30D_2CE84', 'vv': 'PKG_LIFETIME_131A9' } },
+            { key: 'WINK', name: 'Wink', emoji: '😉', color: 'from-zinc-700 to-zinc-800', codes: { '1m': 'PKG_30D_45321', '1y': 'PKG_365D_4542F', 'vv': 'PKG_LIFETIME_C92A2' } },
+            { key: 'DUOLINGO', name: 'Duolingo', emoji: '🦉', color: 'from-emerald-500 to-green-600', codes: { '1m': 'DUO_30D', '1y': 'DUO_365D', 'vv': 'DUO_VV' } },
+            { key: 'CAMSCANNER', name: 'CamScanner', emoji: '📄', color: 'from-teal-500 to-cyan-600', codes: { '1m': 'CS_30D', '1y': 'CS_365D', 'vv': 'CS_VV' } },
+            { key: 'ELSA', name: 'Elsa Speak', emoji: '🗣️', color: 'from-sky-500 to-indigo-500', codes: { '1m': 'ELSA_30D', '1y': 'ELSA_365D', 'vv': 'ELSA_VV' } },
+            { key: 'ALIGHT', name: 'Alight Motion', emoji: '🌀', color: 'from-cyan-600 to-blue-700', codes: { '1m': 'AM_30D', '1y': 'AM_365D', 'vv': 'AM_VV' } }
+        ];
+
+        // Trạng thái hiện tại
+        let currentCategory = 'ios';
+        let appDurationState = { NETFLIX: '1m', MEITU: '1m', WINK: '1m', DUOLINGO: '1m', CAMSCANNER: '1m', ELSA: '1m', ALIGHT: '1m' };
+        let selectedPackage = {
+            id: 'VIP_365D',
+            name: 'Gói 1 năm 365 ngày',
+            duration: '365 ngày VIP (iOS)',
+            price: 59000
+        };
+        let activeOrder = null;
+        let countdownTimer = null;
+
+        function formatMoney(num) {
+            return Number(num).toLocaleString('vi-VN') + 'đ';
+        }
+
+        // localStorage
+        function loadOrders() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                if (!parsed['839201']) {
+                    parsed['839201'] = {
+                        orderCode: '839201',
+                        username: '@minhanh.locket',
+                        packageId: 'VIP_365D',
+                        packageName: 'Gói 1 năm 365 ngày',
+                        amount: 59000,
+                        status: 'COMPLETED',
+                        createdAt: new Date(Date.now() - 3600 * 1000).toLocaleString('vi-VN')
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+                }
+                return parsed;
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveOrders(orders) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+            } catch (e) {}
+            updatePendingBadge();
+        }
+
+        // Cập nhật badge số đơn đang chờ kích hoạt (PAID_WAIT_ACTIVE) trên Header
+        function updatePendingBadge() {
+            const count = Object.values(loadOrders()).filter(o => o.status === 'PAID_WAIT_ACTIVE').length;
+            const badge = document.getElementById('tg-pending-badge');
+            if (count > 0) {
+                badge.textContent = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // Chuyển tab chính (Đặt hàng / Tra cứu đơn)
+        function switchMainTab(tab) {
+            document.getElementById('main-tab-order').classList.toggle('hidden', tab !== 'order');
+            document.getElementById('main-tab-lookup').classList.toggle('hidden', tab !== 'lookup');
+
+            document.querySelectorAll('.main-nav-btn').forEach(btn => {
+                if (btn.dataset.mainTab === tab) {
+                    btn.classList.add('bg-amber-400', 'text-zinc-950');
+                    btn.classList.remove('text-zinc-300', 'hover:text-white');
+                } else {
+                    btn.classList.remove('bg-amber-400', 'text-zinc-950');
+                    btn.classList.add('text-zinc-300', 'hover:text-white');
+                }
+            });
+
+            if (tab === 'lookup') renderRecentOrders();
+        }
+
+        // Chuyển 3 tab phân loại (ios / android / apps)
+        function switchCategory(cat) {
+            currentCategory = cat;
+            document.getElementById('note-9in1').classList.toggle('hidden', cat !== 'ios');
+
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn flex-1 min-w-[115px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 bg-amber-400 text-zinc-950 shadow';
+                } else {
+                    btn.className = 'cat-btn flex-1 min-w-[115px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-zinc-300 hover:text-white hover:bg-zinc-800/70';
+                }
+            });
+
+            renderCatalog();
+        }
+
+        // Render danh sách gói theo tab
+        function renderCatalog() {
+            const grid = document.getElementById('catalog-grid');
+
+            if (currentCategory === 'ios' || currentCategory === 'android') {
+                const list = currentCategory === 'ios' ? IOS_PACKAGES : ANDROID_PACKAGES;
+                const labelPlatform = currentCategory === 'ios' ? 'iOS' : 'Android';
+
+                grid.innerHTML = list.map(pkg => {
+                    const isSelected = selectedPackage.id === pkg.id;
+                    const badgeHtml = pkg.badge
+                        ? `<span class="absolute -top-2.5 right-3 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-300 to-orange-500 text-zinc-950 text-[10px] font-extrabold uppercase tracking-wide shadow">${pkg.badge}</span>`
+                        : '';
+
+                    return `
+                        <button type="button" onclick="selectStandardPackage('${pkg.id}', '${pkg.name}', '${pkg.duration} (${labelPlatform})', ${pkg.price})" class="text-left p-4 rounded-2xl relative transition-all cursor-pointer flex flex-col justify-between h-full ${
+                            isSelected
+                                ? 'border-2 border-amber-400 bg-amber-500/10 shadow-lg shadow-amber-500/10'
+                                : 'border border-zinc-800 bg-zinc-900/70 hover:border-zinc-700 hover:bg-zinc-900'
+                        }">
+                            ${badgeHtml}
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-zinc-400">${pkg.id}</span>
+                                    <span class="w-4 h-4 rounded-full border flex items-center justify-center ${isSelected ? 'border-amber-400 bg-amber-400' : 'border-zinc-600'}">
+                                        ${isSelected ? '<span class="w-1.5 h-1.5 rounded-full bg-zinc-950"></span>' : ''}
+                                    </span>
+                                </div>
+                                <h3 class="font-bold text-white text-sm sm:text-base mb-1">${pkg.name}</h3>
+                                <p class="text-[11px] text-zinc-400 leading-relaxed mb-3">${pkg.desc}</p>
+                            </div>
+                            <div class="pt-2.5 border-t border-zinc-800/80 flex items-center justify-between">
+                                <span class="text-lg sm:text-xl font-extrabold text-amber-400">${formatMoney(pkg.price)}</span>
+                                <span class="text-[11px] font-semibold ${isSelected ? 'text-amber-300' : 'text-zinc-500'}">${isSelected ? 'Đang chọn' : 'Chọn gói'}</span>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+                return;
+            }
+
+            // Tab 3: App lẻ Premium (chọn thời hạn 1 tháng / 1 năm / Vĩnh viễn ngay trên card)
+            grid.innerHTML = PREMIUM_APPS.map(app => {
+                const durKey = appDurationState[app.key] || '1m';
+                const durObj = APP_DURATIONS.find(d => d.key === durKey);
+                const pkgCode = app.codes[durKey];
+                const isSelected = selectedPackage.id === pkgCode;
+
+                const durButtons = APP_DURATIONS.map(d => {
+                    const active = d.key === durKey;
+                    return `<button type="button" onclick="event.stopPropagation(); chooseAppDuration('${app.key}', '${d.key}')" class="flex-1 py-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                        active
+                            ? 'bg-amber-400 text-zinc-950 shadow'
+                            : 'bg-zinc-950 border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700'
+                    }">${d.label}</button>`;
+                }).join('');
+
+                return `
+                    <div onclick="selectAppPackage('${app.key}')" class="p-4 rounded-2xl transition-all cursor-pointer flex flex-col justify-between h-full ${
+                        isSelected
+                            ? 'border-2 border-amber-400 bg-amber-500/10 shadow-lg shadow-amber-500/10'
+                            : 'border border-zinc-800 bg-zinc-900/70 hover:border-zinc-700 hover:bg-zinc-900'
+                    }">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${app.color} flex items-center justify-center text-lg shadow">
+                                        ${app.emoji}
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-white text-sm sm:text-base leading-tight">${app.name}</h3>
+                                        <span class="font-mono text-[10px] text-zinc-400">${pkgCode}</span>
+                                    </div>
+                                </div>
+                                <span class="w-4 h-4 rounded-full border flex items-center justify-center ${isSelected ? 'border-amber-400 bg-amber-400' : 'border-zinc-600'}">
+                                    ${isSelected ? '<span class="w-1.5 h-1.5 rounded-full bg-zinc-950"></span>' : ''}
+                                </span>
+                            </div>
+
+                            <!-- Chọn thời hạn ngay trên card -->
+                            <div class="flex items-center gap-1.5 mb-3">
+                                ${durButtons}
+                            </div>
+                        </div>
+
+                        <div class="pt-2.5 border-t border-zinc-800/80 flex items-center justify-between">
+                            <div>
+                                <div class="text-[10px] text-zinc-500">${durObj.label} (${durObj.days})</div>
+                                <div class="text-lg sm:text-xl font-extrabold text-amber-400">${formatMoney(durObj.price)}</div>
+                            </div>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg ${isSelected ? 'bg-amber-400 text-zinc-950' : 'bg-zinc-800 text-zinc-300'}">${isSelected ? 'Đang chọn' : 'Chọn gói'}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectStandardPackage(id, name, duration, price) {
+            selectedPackage = { id, name, duration, price };
+            updateSummary();
+            renderCatalog();
+        }
+
+        function chooseAppDuration(appKey, durKey) {
+            appDurationState[appKey] = durKey;
+            selectAppPackage(appKey);
+        }
+
+        function selectAppPackage(appKey) {
+            const app = PREMIUM_APPS.find(a => a.key === appKey);
+            const durKey = appDurationState[appKey] || '1m';
+            const durObj = APP_DURATIONS.find(d => d.key === durKey);
+            selectedPackage = {
+                id: app.codes[durKey],
+                name: `${app.name} Premium`,
+                duration: `${durObj.label} (${durObj.days})`,
+                price: durObj.price
+            };
+            updateSummary();
+            renderCatalog();
+        }
+
+        function updateSummary() {
+            document.getElementById('summary-name').textContent = selectedPackage.name;
+            document.getElementById('summary-duration').textContent = selectedPackage.duration;
+            document.getElementById('summary-code').textContent = selectedPackage.id;
+            document.getElementById('summary-price').textContent = formatMoney(selectedPackage.price);
+        }
+
+        // Tạo đơn & mở modal PayOS
+        function createOrderAndOpenPayOS() {
+            const input = document.getElementById('account-input');
+            const err = document.getElementById('input-error');
+            const username = input.value.trim();
+
+            if (!username) {
+                err.classList.remove('hidden');
+                input.classList.add('border-red-500');
+                input.focus();
+                showToast('Vui lòng nhập @username, Link Locket hoặc Email.', 'error');
+                return;
+            }
+            err.classList.add('hidden');
+            input.classList.remove('border-red-500');
+
+            const orderCode = String(Math.floor(100000 + Math.random() * 900000));
+            activeOrder = {
+                orderCode,
+                username,
+                packageId: selectedPackage.id,
+                packageName: `${selectedPackage.name} (${selectedPackage.duration})`,
+                amount: selectedPackage.price,
+                status: 'PENDING',
+                createdAt: new Date().toLocaleString('vi-VN')
+            };
+
+            const orders = loadOrders();
+            orders[orderCode] = activeOrder;
+            saveOrders(orders);
+
+            document.getElementById('qr-order-tag').textContent = `LKG${orderCode}`;
+            document.getElementById('qr-order-code').textContent = orderCode;
+            document.getElementById('qr-amount').textContent = formatMoney(activeOrder.amount);
+            document.getElementById('qr-content').textContent = `LKG ${orderCode}`;
+            document.getElementById('pay-view-qr').classList.remove('hidden');
+            document.getElementById('pay-view-paid').classList.add('hidden');
+
+            const modal = document.getElementById('payment-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            startCountdown(600);
+            showToast(`Đã tạo đơn #${orderCode} (PENDING)`, 'info');
+        }
+
+        function startCountdown(seconds) {
+            if (countdownTimer) clearInterval(countdownTimer);
+            let rem = seconds;
+            const el = document.getElementById('countdown-timer');
+            const tick = () => {
+                const m = String(Math.floor(rem / 60)).padStart(2, '0');
+                const s = String(rem % 60).padStart(2, '0');
+                el.textContent = `${m}:${s}`;
+            };
+            tick();
+            countdownTimer = setInterval(() => {
+                rem--;
+                if (rem <= 0) {
+                    clearInterval(countdownTimer);
+                    el.textContent = '00:00';
+                    return;
+                }
+                tick();
+            }, 1000);
+        }
+
+        function closePaymentModal() {
+            const modal = document.getElementById('payment-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (countdownTimer) clearInterval(countdownTimer);
+        }
+
+        // Giả lập PayOS Webhook -> PAID_WAIT_ACTIVE -> Bắn tin nhắn HTML vào Telegram Simulator
+        function simulatePayOSWebhook() {
+            if (!activeOrder) return;
+            if (countdownTimer) clearInterval(countdownTimer);
+
+            const orders = loadOrders();
+            if (orders[activeOrder.orderCode]) {
+                orders[activeOrder.orderCode].status = 'PAID_WAIT_ACTIVE';
+                activeOrder = orders[activeOrder.orderCode];
+                saveOrders(orders);
+            }
+
+            document.getElementById('pay-view-qr').classList.add('hidden');
+            document.getElementById('pay-view-paid').classList.remove('hidden');
+            document.getElementById('paid-done-cmd').textContent = `/done ${activeOrder.orderCode}`;
+
+            const tgHtml = `
+                <b>DON PAYOS MOI - CHO KICH HOAT</b><br>
+                • Ma don: <code>${activeOrder.orderCode}</code><br>
+                • Goi: <b>${escapeHtml(activeOrder.packageName)}</b> (<code>${activeOrder.packageId}</code>)<br>
+                • Tai khoan: <code>${escapeHtml(activeOrder.username)}</code><br>
+                • So tien: <b>${formatMoney(activeOrder.amount)}</b><br>
+                • Trang thai: <span class="text-amber-300 font-semibold">PAID_WAIT_ACTIVE</span>
+            `;
+            appendTelegramMessage(tgHtml, 'bot');
+            renderRecentOrders();
+            showToast(`Đã nhận tiền đơn #${activeOrder.orderCode}! Đã bắn báo về Telegram.`, 'success');
+        }
+
+        // Telegram Bot Simulator
+        function toggleTelegramPanel() {
+            const panel = document.getElementById('tg-panel');
+            const isHidden = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !isHidden);
+            panel.classList.toggle('flex', isHidden);
+            if (isHidden) scrollTgBottom();
+        }
+
+        function openTelegramPanel() {
+            const panel = document.getElementById('tg-panel');
+            panel.classList.remove('hidden');
+            panel.classList.add('flex');
+            scrollTgBottom();
+        }
+
+        function appendTelegramMessage(html, sender = 'bot') {
+            const box = document.getElementById('tg-messages');
+            const msg = document.createElement('div');
+            if (sender === 'user') {
+                msg.className = 'ml-auto max-w-[82%] bg-[#2b5278] text-white rounded-2xl rounded-tr-sm px-3 py-2 font-mono';
+            } else {
+                msg.className = 'mr-auto max-w-[92%] bg-[#182533] text-zinc-200 rounded-2xl rounded-tl-sm px-3.5 py-2.5 border border-white/5 leading-relaxed';
+            }
+            msg.innerHTML = html;
+            box.appendChild(msg);
+            scrollTgBottom();
+        }
+
+        // Chạm vào thẻ <code> trong Telegram Simulator để copy nhanh
+        document.getElementById('tg-messages').addEventListener('click', (e) => {
+            if (e.target.tagName === 'CODE') {
+                const txt = e.target.textContent.trim();
+                copyText(txt, 'Nội dung');
+            }
+        });
+
+        function scrollTgBottom() {
+            const box = document.getElementById('tg-messages');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function quickTgCmd(cmd) {
+            processTelegramCommand(cmd);
+        }
+
+        function quickDoneLatest() {
+            const pending = Object.values(loadOrders()).filter(o => o.status === 'PAID_WAIT_ACTIVE');
+            if (!pending.length) {
+                showToast('Hiện không có đơn nào chờ kích hoạt.', 'info');
+                return;
+            }
+            const last = pending[pending.length - 1];
+            processTelegramCommand(`/done ${last.orderCode}`);
+        }
+
+        function handleTelegramSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('tg-input');
+            const cmd = input.value.trim();
+            if (!cmd) return;
+            processTelegramCommand(cmd);
+            input.value = '';
+        }
+
+        function processTelegramCommand(rawCmd) {
+            appendTelegramMessage(escapeHtml(rawCmd), 'user');
+            const orders = loadOrders();
+
+            if (rawCmd === '/list') {
+                const pending = Object.values(orders).filter(o => o.status === 'PAID_WAIT_ACTIVE');
+                if (!pending.length) {
+                    appendTelegramMessage('Hiện không có đơn nào đang chờ kích hoạt (<code>PAID_WAIT_ACTIVE</code>).', 'bot');
+                } else {
+                    const lines = pending.map(o => `• <code>${o.orderCode}</code> | <code>${o.packageId}</code> | <code>${escapeHtml(o.username)}</code>`);
+                    appendTelegramMessage('<b>Đơn chờ kích hoạt:</b><br>' + lines.join('<br>'), 'bot');
+                }
+                return;
+            }
+
+            const doneMatch = rawCmd.match(/^\/done\s+(?:LKG\s*)?(\d+)$/i);
+            if (doneMatch) {
+                const code = doneMatch[1];
+                if (!orders[code]) {
+                    appendTelegramMessage(`Không tìm thấy đơn <code>${code}</code>.`, 'bot');
+                    return;
+                }
+                orders[code].status = 'COMPLETED';
+                saveOrders(orders);
+
+                appendTelegramMessage(
+                    `✅ Đã hoàn tất đơn <code>${code}</code> (<code>${escapeHtml(orders[code].username)}</code>).<br>Trạng thái đã đổi sang <b>COMPLETED</b>.`,
+                    'bot'
+                );
+                showToast(`Đơn #${code} đã hoàn thành (COMPLETED)!`, 'success');
+
+                renderRecentOrders();
+                const currentLookup = normalizeOrderCode(document.getElementById('lookup-input').value);
+                if (currentLookup === code) lookupOrder();
+                return;
+            }
+
+            appendTelegramMessage('Lệnh không hợp lệ. Vui lòng gõ <code>/list</code> hoặc <code>/done &lt;orderCode&gt;</code>.', 'bot');
+        }
+
+        // Tra cứu đơn hàng
+        function normalizeOrderCode(val) {
+            return String(val || '').toUpperCase().replace(/[^0-9]/g, '');
+        }
+
+        function fillAndLookup(code) {
+            document.getElementById('lookup-input').value = code;
+            lookupOrder();
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'COMPLETED') {
+                return `<span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">COMPLETED</span>`;
+            }
+            if (status === 'PAID_WAIT_ACTIVE') {
+                return `<span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[11px] font-bold">PAID_WAIT_ACTIVE</span>`;
+            }
+            return `<span class="px-2.5 py-1 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-300 text-[11px] font-bold">PENDING</span>`;
+        }
+
+        function lookupOrder() {
+            const raw = document.getElementById('lookup-input').value.trim();
+            const code = normalizeOrderCode(raw);
+            const resultEl = document.getElementById('lookup-result');
+
+            if (!code) {
+                showToast('Vui lòng nhập mã đơn hàng cần tra cứu.', 'error');
+                return;
+            }
+
+            const order = loadOrders()[code];
+            resultEl.classList.remove('hidden');
+
+            if (!order) {
+                resultEl.innerHTML = `
+                    <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-5 text-center text-sm text-zinc-400">
+                        Không tìm thấy đơn hàng <span class="font-mono text-white font-bold">${escapeHtml(raw)}</span>.<br>
+                        <span class="text-xs text-zinc-500">Thử tra cứu mã mẫu: <strong class="text-amber-400">839201</strong></span>
+                    </div>
+                `;
+                return;
+            }
+
+            resultEl.innerHTML = `
+                <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-5 space-y-3 text-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-800/80">
+                        <div>
+                            <div class="text-[11px] text-zinc-500">Mã đơn hàng</div>
+                            <div class="font-mono text-lg font-extrabold text-white">LKG ${order.orderCode}</div>
+                        </div>
+                        ${getStatusBadge(order.status)}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                        <div><span class="text-zinc-500">Tài khoản:</span> <span class="text-white font-semibold">${escapeHtml(order.username)}</span></div>
+                        <div><span class="text-zinc-500">Số tiền:</span> <span class="text-amber-400 font-bold">${formatMoney(order.amount)}</span></div>
+                        <div class="sm:col-span-2"><span class="text-zinc-500">Gói dịch vụ:</span> <span class="text-zinc-200 font-medium">${escapeHtml(order.packageName)}</span> <code class="text-[11px] text-amber-300 bg-zinc-900 px-1.5 py-0.5 rounded">${order.packageId}</code></div>
+                        <div class="sm:col-span-2"><span class="text-zinc-500">Thời gian:</span> <span class="text-zinc-400">${order.createdAt}</span></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRecentOrders() {
+            const orders = Object.values(loadOrders()).reverse();
+            document.getElementById('recent-count').textContent = `${orders.length} đơn`;
+            const list = document.getElementById('recent-orders-list');
+
+            list.innerHTML = orders.map(o => `
+                <button onclick="fillAndLookup('${o.orderCode}')" class="w-full text-left p-3.5 rounded-2xl bg-zinc-950/70 hover:bg-zinc-900 border border-zinc-800/90 flex flex-wrap items-center justify-between gap-2 transition-colors cursor-pointer">
+                    <div>
+                        <div class="font-mono font-bold text-white text-sm">LKG ${o.orderCode} <span class="font-sans font-normal text-xs text-zinc-400">• ${escapeHtml(o.username)}</span></div>
+                        <div class="text-xs text-zinc-500">${escapeHtml(o.packageName)} • ${formatMoney(o.amount)}</div>
+                    </div>
+                    <div>${getStatusBadge(o.status)}</div>
+                </button>
+            `).join('');
+        }
+
+        // Tiện ích
+        function copyText(text, label) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Đã sao chép ${label}: ${text}`, 'success');
+            } catch (e) {
+                showToast('Không thể sao chép tự động.', 'error');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const style = type === 'success'
+                ? 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200'
+                : type === 'error'
+                ? 'bg-red-950/90 border-red-500/40 text-red-200'
+                : 'bg-zinc-900/95 border-zinc-700 text-zinc-200';
+            el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-medium fade-in ${style}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.2s ease';
+                setTimeout(() => el.remove(), 220);
+            }, 2600);
+        }
+
+        // Khởi chạy
+        updateSummary();
+        switchCategory('ios');
+        switchMainTab('order');
+        updatePendingBadge();
+    </script>
+</body>
+</html>
