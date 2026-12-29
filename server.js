@@ -4,18 +4,18 @@ const cors = require('cors');
 const axios = require('axios');
 const fs = require('fs');
 const path = require('path');
-const PayOS = require('@payos/node');
+const { PayOS } = require('@payos/node');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-const payOS = new PayOS(
-  process.env.PAYOS_CLIENT_ID,
-  process.env.PAYOS_API_KEY,
-  process.env.PAYOS_CHECKSUM_KEY
-);
+const payOS = new PayOS({
+  clientId: process.env.PAYOS_CLIENT_ID,
+  apiKey: process.env.PAYOS_API_KEY,
+  checksumKey: process.env.PAYOS_CHECKSUM_KEY,
+});
 
 const ORDERS_FILE = path.join(__dirname, 'orders.json');
 
@@ -61,6 +61,11 @@ const PACKAGES = {
   PKG_30D_45321: { name: 'Wink 1 tháng', amount: 50000 },
   PKG_365D_4542F: { name: 'Wink 1 năm', amount: 150000 },
   PKG_LIFETIME_C92A2: { name: 'Wink Vĩnh viễn', amount: 200000 },
+  NFLX_30D: { name: 'Netflix 1 tháng', amount: 50000 }, NFLX_365D: { name: 'Netflix 1 năm', amount: 150000 }, NFLX_VV: { name: 'Netflix Vĩnh viễn', amount: 200000 },
+  DUO_30D: { name: 'Duolingo 1 tháng', amount: 50000 }, DUO_365D: { name: 'Duolingo 1 năm', amount: 150000 }, DUO_VV: { name: 'Duolingo Vĩnh viễn', amount: 200000 },
+  CS_30D: { name: 'CamScanner 1 tháng', amount: 50000 }, CS_365D: { name: 'CamScanner 1 năm', amount: 150000 }, CS_VV: { name: 'CamScanner Vĩnh viễn', amount: 200000 },
+  ELSA_30D: { name: 'Elsa Speak 1 tháng', amount: 50000 }, ELSA_365D: { name: 'Elsa Speak 1 năm', amount: 150000 }, ELSA_VV: { name: 'Elsa Speak Vĩnh viễn', amount: 200000 },
+  AM_30D: { name: 'Alight Motion 1 tháng', amount: 50000 }, AM_365D: { name: 'Alight Motion 1 năm', amount: 150000 }, AM_VV: { name: 'Alight Motion Vĩnh viễn', amount: 200000 },
 };
 
 async function sendTelegramOrderAlert(order) {
@@ -98,10 +103,15 @@ app.post('/api/create-payment', async (req, res) => {
       return res.status(400).json({ error: 'Thiếu username/link hoặc mã gói không hợp lệ.' });
     }
 
-    const orderCode = Number(String(Date.now()).slice(-6) + Math.floor(Math.random() * 100));
-    const baseUrl = process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
+    if (!process.env.PAYOS_CLIENT_ID || !process.env.PAYOS_API_KEY || !process.env.PAYOS_CHECKSUM_KEY) {
+      return res.status(503).json({ error: 'Máy chủ chưa cấu hình đủ thông tin PayOS.' });
+    }
 
-    const paymentLinkRes = await payOS.createPaymentLink({
+    let orderCode;
+    do { orderCode = Number(String(Date.now()).slice(-8)); } while (orders.has(orderCode));
+    const baseUrl = (process.env.BASE_URL || 'https://locketnghuyhoang.onrender.com').replace(/\/$/, '');
+
+    const paymentLinkRes = await payOS.paymentRequests.create({
       orderCode,
       amount: pkg.amount,
       description: `LKG ${orderCode}`.slice(0, 25),
@@ -141,9 +151,15 @@ app.post('/api/create-payment', async (req, res) => {
 
 app.post('/api/payos-webhook', async (req, res) => {
   try {
-    const webhookData = payOS.verifyPaymentWebhookData(req.body);
-    const order = orders.get(webhookData.orderCode);
+    const verified = await payOS.webhooks.verify(req.body);
+    const webhookData = verified?.data || verified;
+    const order = orders.get(Number(webhookData.orderCode));
     if (!order) return res.json({ success: true });
+
+    // Chỉ cập nhật đơn khi chữ ký hợp lệ, giao dịch thành công và số tiền khớp.
+    if (String(webhookData.code) !== '00' || Number(webhookData.amount) !== Number(order.amount)) {
+      return res.status(400).json({ success: false, message: 'Giao dịch không thành công hoặc số tiền không khớp.' });
+    }
 
     if (order.status === 'PENDING') {
       order.status = 'PAID_WAIT_ACTIVE';
@@ -166,8 +182,14 @@ app.post('/api/payos-webhook', async (req, res) => {
 app.get('/api/order/:orderCode', (req, res) => {
   const order = orders.get(Number(req.params.orderCode));
   if (!order) return res.status(404).json({ error: 'Không tìm thấy đơn hàng.' });
-  res.json(order);
+  res.json({
+    orderCode: order.orderCode, username: order.username, packageId: order.packageId,
+    packageName: order.packageName, amount: order.amount, status: order.status,
+    note: order.note, createdAt: order.createdAt,
+  });
 });
+
+app.get('/api/health', (_req, res) => res.json({ ok: true, payosConfigured: Boolean(process.env.PAYOS_CLIENT_ID && process.env.PAYOS_API_KEY && process.env.PAYOS_CHECKSUM_KEY) }));
 
 function startTelegramCommandListener() {
   const token = process.env.TELEGRAM_BOT_TOKEN;
